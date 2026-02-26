@@ -1,0 +1,108 @@
+📍 Contexto Profissional
+Você foi contratado como técnico de automação para uma planta de processamento de polímeros. A empresa utiliza uma extrusora que não pode operar em temperaturas extremas:
+
+Se estiver muito fria, o material solidifica e quebra a rosca.
+
+Se estiver muito quente, o material degrada e há risco de incêndio.
+
+Sua tarefa é programar o firmware de um protótipo (usando ESP32) que monitore a temperatura de uma zona de aquecimento e controle um cooler de resfriamento e um alarme de segurança.
+
+🎯 Objetivo Técnico do Sistema
+Desenvolver uma lógica de monitoramento térmico que leia valores de um sensor (simulado ou real), processe esses dados e tome decisões de controle em tempo real, garantindo a integridade do equipamento.
+
+📋 Requisitos Funcionais
+Monitoramento: O sistema deve ler a temperatura continuamente.
+
+Controle de Atuador: Acionar um cooler (saída digital) se a temperatura ultrapassar um limite.
+
+Segurança (Interlock): Desligar o sistema e travar em estado de erro se a temperatura atingir um nível crítico.
+
+Interface: Exibir o status atual no log do console (Monitor Serial).
+
+🧠 Conceitos que o aluno precisará aplicar
+Variáveis e Tipos: int para contagens, float para temperatura, bool para estados de relé.
+
+Operadores: Aritméticos para conversão de escala e lógicos (&&, ||) para condições de segurança.
+
+Estruturas Condicionais: if/else para definir as faixas de operação.
+
+Estruturas de Repetição: while(1) para o loop principal de monitoramento.
+
+🔧 Etapas de Desenvolvimento
+Nível 1: Básico (Entrada e Saída)
+Crie as variáveis necessárias e configure um loop que imprima a temperatura a cada 1 segundo. Como ainda não temos o sensor real, utilize uma variável manual para simular o valor.
+
+Nível 2: Intermediário (Lógica de Controle)
+Implemente a lógica de decisão:
+
+Temperatura < 150°C: Status "Aquecendo". Cooler desligado.
+
+Entre 150°C e 220°C: Status "Operação Normal". Cooler desligado.
+
+Acima de 220°C: Status "Resfriamento Ativo". Ligar Cooler.
+
+Nível 3: Desafio Extra (Segurança e Histerese)
+Adicione uma trava de segurança: se a temperatura passar de 250°C, o sistema deve entrar em "ERRO CRÍTICO", acender um LED de alarme e só poderá ser reiniciado se o técnico resetar o ESP32.
+
+💻 Esqueleto Inicial do Código (ESP-IDF)
+C
+#include <stdio.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/gpio.h"
+
+// Definições de Hardware (GPIOs)
+#define COOLER_GPIO 2
+#define ALARME_LED_GPIO 4
+
+void app_main(void) {
+    // 1. Configuração dos pinos (Dica: Use gpio_reset_pin e gpio_set_direction)
+    
+    // 2. Declaração de Variáveis
+    float temperatura_atual = 0.0;
+    bool sistema_travado = false;
+
+    while (1) {
+        if (!sistema_travado) {
+            // SIMULAÇÃO: No futuro, aqui entrará a leitura do ADC
+            printf("Digite a temperatura simulada: ");
+            // scanf("%f", &temperatura_atual); // Apenas para teste local
+
+            // --- ESCREVA SUA LÓGICA DE CONTROLE ABAIXO ---
+            
+            // Exemplo de estrutura:
+            // if (temperatura_atual > 220.0) { ... }
+            
+            // --------------------------------------------
+        } else {
+            printf("SISTEMA TRAVADO - PERIGO TERMICO!\n");
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(1000)); // Espera 1 segundo
+    }
+}
+🧪 Casos de Teste
+Entrada (Temp)	Ação Esperada	Status no Console
+100°C	Cooler OFF	"Aquecendo..."
+180°C	Cooler OFF	"Operação Normal"
+230°C	Cooler ON	"Resfriando..."
+260°C	Cooler ON + Alarme ON	"ERRO CRÍTICO"
+🚀 Extensão Futura do Projeto
+Para evoluir este projeto em aulas posteriores, você poderá:
+
+Integração de Hardware: Substituir a variável manual pela leitura real de um termistor NTC via ADC (Conversor Analógico-Digital).
+
+Controle Preciso: Implementar um controle PWM para a velocidade do cooler em vez de apenas liga/desliga.
+
+IoT: Enviar os dados de temperatura para um dashboard via MQTT usando o Wi-Fi do ESP32.
+
+📊 Critérios de Avaliação
+Sintaxe: O código compila sem erros no ambiente ESP-IDF?
+
+Lógica: O cooler liga exatamente no limite definido?
+
+Segurança: O sistema trava corretamente no erro crítico ou permite que a máquina continue operando em perigo?
+
+Organização: As variáveis possuem nomes claros (ex: temp_limite em vez de x)?
+
+Gostaria que eu explicasse como configurar a leitura de um sensor real usando o ADC do ESP32 para este desafio?
